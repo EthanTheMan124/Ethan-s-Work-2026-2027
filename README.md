@@ -27,3 +27,6 @@ Secrets scrubbed: passwords, private IPs, and keys replaced with placeholders.
 ## Notes
 - Everything reachable over Tailscale; class services stay LAN-only.
 - RAID 0 has no redundancy. Don't keep only copies on it.
+
+## Credits
+- @wicketgt — help with the class game server (`class-servers/`)
