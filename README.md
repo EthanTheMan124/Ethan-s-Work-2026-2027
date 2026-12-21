@@ -29,4 +29,4 @@ Secrets scrubbed: passwords, private IPs, and keys replaced with placeholders.
 - RAID 0 has no redundancy. Don't keep only copies on it.
 
 ## Credits
-- @wicketgt — help with the class game server (`class-servers/`)
+- [@wicketgt](https://github.com/wicketgt) — help with the class game server (`class-servers/`)
