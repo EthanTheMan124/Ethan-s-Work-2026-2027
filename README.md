@@ -13,6 +13,8 @@ Secrets scrubbed: passwords, private IPs, and keys replaced with placeholders.
 - Class game-server PC (Arch): Luanti, Garry's Mod, Paper Minecraft (LAN-only)
 - Class retro iMac (Arch): ES-DE + RetroArch + Dolphin
 - Fire TV Stick: Tailscale sideloaded, debloated
+- MacBook Pro (Early 2015): Windows 7 + Arch dual-boot, KDE Plasma
+- Wii U: Aroma homebrew, Pretendo, GameCube/Wii via Nintendont + USB Loader GX
 
 ## Layout
 - `nas/` — class NAS: Samba/lighttpd configs, site pages (index, signup,
@@ -23,6 +25,10 @@ Secrets scrubbed: passwords, private IPs, and keys replaced with placeholders.
 - `dash/` — Muse Dash control service + fun layer (themes, word game, buttons)
 - `scripts/` — boot-drive clone restore script
 - `docs/` — TruVision NVR checklists, Vista driver notes
+- `arch/` — MacBook Pro Win7/Arch dual-boot: offline install, BCM43602
+  Wi-Fi fix, lid-wake fix
+- `wiiu/` — Wii U homebrew: Aroma/Pretendo, Nintendont, vWii
+  Priiloader + d2x cIOS, USB Loader GX SD-only
 
 ## Notes
 - Everything reachable over Tailscale; class services stay LAN-only.
