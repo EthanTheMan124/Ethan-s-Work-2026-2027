@@ -185,7 +185,8 @@ def mc_log(n=80):
 
 def announcement():
     """Instructor announcement from ~/dashboard/announcement.txt (empty if missing/blank).
-    Returned raw in JSON; the page inserts it via textContent, so HTML is never interpreted."""
+    Returned raw in JSON; the page HTML-escapes every part before inserting it
+    (URLs get a big-font span), so HTML in the file is never interpreted."""
     try:
         return open(os.path.join(HOME, "dashboard/announcement.txt"),
                     errors="replace").read().strip()[:4000]
@@ -223,8 +224,9 @@ footer{color:#7186a3;margin-top:10px;font-size:15px}
 .announce{margin-top:14px;background:#191407;border:2px solid #e3b341;border-radius:16px;padding:13px 18px 15px;min-height:96px}
 .announce h2{margin:0;font-size:25px;color:#ffd166;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px}
 .announce .hint{font:14px ui-monospace,Consolas,monospace;color:#a08c5a;font-weight:400}
-#announceText{margin-top:6px;font-size:clamp(20px,1.55vw,28px);line-height:1.35;white-space:pre-wrap;word-break:break-word;max-height:17vh;overflow:auto}
+#announceText{margin-top:6px;font-size:clamp(22px,1.7vw,32px);line-height:1.35;white-space:pre-wrap;word-break:break-word;max-height:17vh;overflow:auto}
 #announceText.empty{color:#93a4bb;font-style:italic;font-size:20px}
+.announceUrl{display:block;text-align:center;margin-top:2px;font:800 clamp(40px,4vw,76px)/1.1 ui-monospace,Consolas,monospace;color:#fff;letter-spacing:-1px;white-space:nowrap}
 </style></head><body>
 <header><h1>🎮 Class Game Servers</h1><div class=clock id=clock></div></header>
 <div class=sub id=summary>Loading…</div>
@@ -269,7 +271,15 @@ async function refresh(){
     <div class=names>${(s.names||[]).map(n=>'<span class=chip>'+esc(n)+'</span>').join('')}</div>
    </div>`;}).join('');
   const ann=(d.announcement||'').trim(), annEl=document.getElementById('announceText');
-  annEl.textContent=ann||'Instructor space — edit ~/dashboard/announcement.txt';
+  if(ann){
+   // Escape everything; URLs alone get the big billboard span (trailing punctuation stays normal size).
+   annEl.innerHTML=ann.split(/(https?:\\/\\/[^\\s]+)/g).map(part=>{
+    const m=part.match(/^(https?:\\/\\/[^\\s]*?)([.,;:!?)\\]]*)$/);
+    return m?'<span class=announceUrl>'+esc(m[1])+'</span>'+esc(m[2]):esc(part);
+   }).join('');
+  }else{
+   annEl.textContent='Instructor space — edit ~/dashboard/announcement.txt';
+  }
   annEl.classList.toggle('empty',!ann);
   const sys=d.system;
   document.getElementById('foot').textContent=
