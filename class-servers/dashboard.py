@@ -129,7 +129,7 @@ def halo_status():
 
 # ---------- Luanti ----------
 def luanti_status():
-    d = {"name": "Luanti", "sub": "VoxeLibre", "addr": f"{LAN_IP}:30000", "icon": "🧱"}
+    d = {"name": "Luanti", "sub": "VoxeLibre", "addr": f"{LAN_IP}:30000 (UDP)", "icon": "🧱"}
     try:
         st = subprocess.run(["docker", "inspect", "-f", "{{.State.Status}}",
                              "luanti-luanti_server-1"], capture_output=True, text=True, timeout=5)
@@ -183,33 +183,56 @@ def mc_log(n=80):
     except Exception as e:
         return [f"(log unavailable: {e})"]
 
+def announcement():
+    """Instructor announcement from ~/dashboard/announcement.txt (empty if missing/blank).
+    Returned raw in JSON; the page inserts it via textContent, so HTML is never interpreted."""
+    try:
+        return open(os.path.join(HOME, "dashboard/announcement.txt"),
+                    errors="replace").read().strip()[:4000]
+    except Exception:
+        return ""
+
 PAGE = """<!doctype html><html><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
 <title>Class Game Servers</title><style>
-*{box-sizing:border-box}body{margin:0;background:#0b0f17;color:#e8eef7;font-family:system-ui,Segoe UI,Roboto,sans-serif;padding:22px}
+*{box-sizing:border-box}body{margin:0;background:#0b0f17;color:#e8eef7;font-family:system-ui,Segoe UI,Roboto,sans-serif;padding:16px 22px}
 header{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
 h1{margin:0;font-size:clamp(28px,4vw,46px)} .clock{font-size:clamp(20px,3vw,34px);color:#8fb7ff;font-variant-numeric:tabular-nums}
-.sub{color:#93a4bb;margin:4px 0 18px;font-size:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
-.card{background:#141c2b;border:1px solid #263650;border-radius:16px;padding:18px}
+.sub{color:#93a4bb;margin:2px 0 12px;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.card{background:#141c2b;border:1px solid #263650;border-radius:16px;padding:15px 18px}
 .card h2{margin:0;font-size:28px}.game{color:#93a4bb}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:#37d67a;margin-right:8px}
 .off .dot{background:#e5484d}.off{opacity:.65}
-.big{font-size:54px;font-weight:800;margin:10px 0 2px}.big small{font-size:24px;color:#93a4bb;font-weight:600}
+.big{font-size:46px;font-weight:800;margin:6px 0 2px;line-height:1.1}.big small{font-size:22px;color:#93a4bb;font-weight:600}
 .meta{color:#b9c7da;line-height:1.55;font-size:17px;word-break:break-word}
 .names{margin-top:8px}.chip{display:inline-block;background:#1e2c44;border-radius:999px;padding:3px 12px;margin:2px 4px 2px 0}
-.console{margin-top:18px;background:#0e1420;border:1px solid #263650;border-radius:16px;padding:16px}
-.console h2{margin:0 0 10px}
-#log{background:#05080e;border-radius:10px;padding:12px;height:260px;overflow:auto;font:14px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.console{margin-top:14px;background:#0e1420;border:1px solid #263650;border-radius:16px;padding:13px 16px}
+.console h2{margin:0 0 8px;font-size:24px}
+#log{background:#05080e;border-radius:10px;padding:12px;height:clamp(105px,18vh,200px);overflow:auto;font:14px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap}
 .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-input{flex:1;min-width:220px;background:#05080e;color:#e8eef7;border:1px solid #33507c;border-radius:10px;padding:13px;font:16px ui-monospace,monospace}
-button{background:#2456a6;color:#fff;border:0;border-radius:10px;padding:13px 20px;font-size:16px;cursor:pointer}
+input{flex:1;min-width:220px;background:#05080e;color:#e8eef7;border:1px solid #33507c;border-radius:10px;padding:11px;font:16px ui-monospace,monospace}
+button{background:#2456a6;color:#fff;border:0;border-radius:10px;padding:11px 20px;font-size:16px;cursor:pointer}
 button:hover{background:#2f6bd0}.quick{background:#1e2c44}
-footer{color:#7186a3;margin-top:14px}
+footer{color:#7186a3;margin-top:10px;font-size:15px}
+.join{overflow:hidden;margin-top:11px;background:#0e2a4a;border:2px solid #2f6bd0;border-radius:12px;padding:9px 13px 11px}
+.joinLabel{display:block;font-size:13px;font-weight:800;letter-spacing:2.5px;color:#8fb7ff}
+.joinAddr{font:800 clamp(20px,1.62vw,32px)/1.18 ui-monospace,Consolas,monospace;color:#fff;letter-spacing:-.5px;white-space:nowrap}
+.joinAddr .proto{font-size:.52em;font-weight:700;color:#8fb7ff;letter-spacing:0}
+.off .join{border-color:#3a4a63;background:#141c2b}
+.announce{margin-top:14px;background:#191407;border:2px solid #e3b341;border-radius:16px;padding:13px 18px 15px;min-height:96px}
+.announce h2{margin:0;font-size:25px;color:#ffd166;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px}
+.announce .hint{font:14px ui-monospace,Consolas,monospace;color:#a08c5a;font-weight:400}
+#announceText{margin-top:6px;font-size:clamp(20px,1.55vw,28px);line-height:1.35;white-space:pre-wrap;word-break:break-word;max-height:17vh;overflow:auto}
+#announceText.empty{color:#93a4bb;font-style:italic;font-size:20px}
 </style></head><body>
 <header><h1>🎮 Class Game Servers</h1><div class=clock id=clock></div></header>
 <div class=sub id=summary>Loading…</div>
 <div class=grid id=grid></div>
+<section class=announce id=announceBox aria-label="Instructor announcements">
+<h2>📢 Instructor announcements <span class=hint>edit ~/dashboard/announcement.txt</span></h2>
+<div id=announceText class=empty>Instructor space — edit ~/dashboard/announcement.txt</div>
+</section>
 <div class=console id=consoleBox>
 <h2>⛏ Minecraft console</h2>
 <div id=log>Loading log…</div>
@@ -225,6 +248,7 @@ footer{color:#7186a3;margin-top:14px}
 <footer id=foot></footer>
 <script>
 let canConsole=false;
+const JOIN_FALLBACK={'Minecraft':'10.12.12.171:25566','Luanti':'10.12.12.171:30000 (UDP)',"Garry's Mod":'10.12.12.171:27015','Halo CE':'10.12.12.171:2302'};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function refresh(){
  try{
@@ -232,14 +256,21 @@ async function refresh(){
   document.getElementById('clock').textContent=d.time;
   document.getElementById('summary').textContent=
     d.total_players+' player'+(d.total_players==1?'':'s')+' online across all servers · join page: http://10.12.12.171/';
-  document.getElementById('grid').innerHTML=d.servers.map(s=>`
+  document.getElementById('grid').innerHTML=d.servers.map(s=>{
+    const addr=s.addr||JOIN_FALLBACK[s.name]||'';
+    const sp=addr.indexOf(' '), main=sp<0?addr:addr.slice(0,sp), proto=sp<0?'':addr.slice(sp+1);
+    return `
    <div class="card ${s.online?'':'off'}">
     <h2><span class=dot></span>${s.icon} ${esc(s.name)}</h2>
-    <div class=game>${esc(s.sub)} · ${esc(s.addr)}</div>
+    <div class=game>${esc(s.sub)}</div>
+    <div class=join><span class=joinLabel>▶ JOIN AT</span><span class=joinAddr>${esc(main)}${proto?' <span class=proto>'+esc(proto)+'</span>':''}</span></div>
     <div class=big>${s.online?(s.players??'?'):'—'}<small> / ${s.max??'?'} players</small></div>
     <div class=meta>${s.online?'🟢 Online':'🔴 Offline'}${s.ping!=null?' · ping '+s.ping+' ms':''}<br>${esc(s.detail||'')}</div>
     <div class=names>${(s.names||[]).map(n=>'<span class=chip>'+esc(n)+'</span>').join('')}</div>
-   </div>`).join('');
+   </div>`;}).join('');
+  const ann=(d.announcement||'').trim(), annEl=document.getElementById('announceText');
+  annEl.textContent=ann||'Instructor space — edit ~/dashboard/announcement.txt';
+  annEl.classList.toggle('empty',!ann);
   const sys=d.system;
   document.getElementById('foot').textContent=
    `Server PC up ${sys.uptime} · load ${sys.load.join(' / ')} · RAM ${sys.ram_used_gb} / ${sys.ram_total_gb} GB · auto-refreshes every 5s`;
@@ -288,6 +319,7 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, PAGE, "text/html; charset=utf-8")
         if self.path == "/api/status":
             d = dict(get_status()); d["can_console"] = can_console(ip)
+            d["announcement"] = announcement()
             return self._send(200, json.dumps(d))
         if self.path == "/api/log":
             if not can_console(ip): return self._send(403, '{"error":"console is local/Tailscale only"}')
