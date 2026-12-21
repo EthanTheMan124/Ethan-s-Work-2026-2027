@@ -19,7 +19,8 @@ Secrets scrubbed: passwords, private IPs, and keys replaced with placeholders.
 ## Layout
 - `nas/` — class NAS: Samba/lighttpd configs, site pages (index, signup,
   changepw, usage), sudo helper scripts, setup checklists
-- `class-servers/` — Luanti/GMod/Paper setup notes, install script, join sheet
+- `class-servers/` — Luanti/GMod/Paper/Halo setup notes, install script,
+  join sheet, monitor dashboard (`dashboard.py`)
 - `retropie/` — class retro iMac: ES-DE settings/input, RetroArch per-core
   overrides, Vulkan/aspect-ratio fixes
 - `dash/` — Muse Dash control service + fun layer (themes, word game, buttons)
