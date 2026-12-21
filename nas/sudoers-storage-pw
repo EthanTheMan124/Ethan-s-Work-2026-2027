@@ -1,0 +1,2 @@
+# /etc/sudoers.d/storage-pw (mode 440)
+http ALL=(root) NOPASSWD: /usr/local/bin/set-smb-pw, /usr/local/bin/all-usage, /usr/local/bin/create-storage-user

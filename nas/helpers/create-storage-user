@@ -1,0 +1,7 @@
+#!/bin/sh
+u=$1
+useradd -M -s /usr/bin/nologin $u || exit 1
+mkdir -p /mnt/storage/users/$u
+chown $u:$u /mnt/storage/users/$u
+chmod 700 /mnt/storage/users/$u
+exec smbpasswd -s -a $u

@@ -1,0 +1,2 @@
+#!/bin/sh
+for d in /mnt/storage/users/*/; do u=$(basename "$d"); s=$(du -sh "$d" | cut -f1); echo "$u $s"; done
