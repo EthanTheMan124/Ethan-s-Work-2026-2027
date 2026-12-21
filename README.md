@@ -9,7 +9,7 @@ Secrets scrubbed: passwords, private IPs, and keys replaced with placeholders.
 - Home server (Ubuntu laptop): website, Minecraft Paper + Fabric, Muse Dash
 - Main laptop (Windows 11): gaming, Bee Swarm macro
 - School desktop (Windows 11)
-- Class NAS (Dell XPS 8700, Arch): 5.5 TB RAID 0, Samba private folders, signup site
+- Class NAS (Dell XPS 8700, Arch): 5.5 TB RAID 0 + 1.7 TB storage2, Samba private folders, signup site, game-server/school-PC backups
 - Class game-server PC (Arch): Luanti, Garry's Mod, Paper Minecraft (LAN-only)
 - Class retro iMac (Arch): ES-DE + RetroArch + Dolphin
 - Fire TV Stick: Tailscale sideloaded, debloated
