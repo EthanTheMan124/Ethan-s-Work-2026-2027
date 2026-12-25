@@ -17,7 +17,7 @@ Built 2026-12-21 at a friend's suggestion: a fullscreen page on the
 monitor plugged into the PC showing all four servers with player
 counts/names and ping, plus a live Minecraft console.
 
-- Serves on port 8080 (LAN `http://10.12.12.171:8080/`), auto-refresh 5s
+- Serves on port 8080 (LAN `http://<class-server-ip>:8080/`), auto-refresh 5s
 - Player counts: Minecraft via RCON `list`/`tps`, GMod via A2S query,
   Halo via GameSpy query, Luanti replayed from its join/leave log
   (no query protocol, so no ping for Luanti)

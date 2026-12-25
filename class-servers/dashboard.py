@@ -7,7 +7,7 @@ import json, os, re, socket, struct, subprocess, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from datetime import datetime
 
-LAN_IP = "10.12.12.171"
+LAN_IP = "<class-server-ip>"  # set to the server's classroom LAN address when deploying
 PORT = 8080
 HOME = os.path.expanduser("~")
 _cache = {"t": 0, "data": None}
@@ -241,14 +241,14 @@ footer{color:#7186a3;margin-top:10px;font-size:15px}
 <footer id=foot></footer>
 <script>
 let canViewLog=false;
-const JOIN_FALLBACK={'Minecraft':'10.12.12.171:25566','Luanti':'10.12.12.171:30000 (UDP)',"Garry's Mod":'10.12.12.171:27015','Halo CE':'10.12.12.171:2302'};
+const JOIN_FALLBACK={'Minecraft':'<class-server-ip>:25566','Luanti':'<class-server-ip>:30000 (UDP)',"Garry's Mod":'<class-server-ip>:27015','Halo CE':'<class-server-ip>:2302'};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function refresh(){
  try{
   const r=await fetch('/api/status'); const d=await r.json(); canViewLog=d.can_view_log;
   document.getElementById('clock').textContent=d.time;
   document.getElementById('summary').textContent=
-    d.total_players+' player'+(d.total_players==1?'':'s')+' online across all servers · join page: http://10.12.12.171/';
+    d.total_players+' player'+(d.total_players==1?'':'s')+' online across all servers · join page: http://<class-server-ip>/';
   document.getElementById('grid').innerHTML=d.servers.map(s=>{
     const addr=s.addr||JOIN_FALLBACK[s.name]||'';
     const sp=addr.indexOf(' '), main=sp<0?addr:addr.slice(0,sp), proto=sp<0?'':addr.slice(sp+1);
