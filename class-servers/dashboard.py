@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Class game-server dashboard. LAN read-only; Minecraft console localhost/Tailscale only.
-RCON password is read server-side and never sent to clients."""
+"""Class game-server dashboard. LAN read-only cards; Minecraft console is
+VIEW-ONLY (live log, localhost/Tailscale only) — no command execution from
+the dashboard at all. RCON is used server-side only for status (list/tps)
+and its credential is never sent to clients."""
 import json, os, re, socket, struct, subprocess, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from datetime import datetime
@@ -15,7 +17,7 @@ def allowed(ip):
     return ip.startswith(("127.", "10.", "192.168.", "172.16.", "172.17.", "172.18.", "172.19.",
                           "172.20.", "172.21.", "172.22.", "172.23.", "172.24.", "172.25.",
                           "172.26.", "172.27.", "172.28.", "172.29.", "172.30.", "172.31.", "100."))
-def can_console(ip):
+def can_view_log(ip):
     return ip.startswith("127.") or ip.startswith("100.")  # monitor itself + Tailscale only
 
 # ---------- Minecraft RCON ----------
@@ -178,7 +180,7 @@ def get_status():
 def mc_log(n=80):
     try:
         lines = [l for l in open(os.path.join(HOME, "minecraft-paper/logs/latest.log"),
-                     errors="replace").read().splitlines() if "RCON Client" not in l]
+                     errors="replace").read().splitlines() if "RCON Client" not in l and "RCON Listener" not in l]
         return [re.sub(r"\x1b\[[0-9;]*m", "", re.sub(r"§.", "", l)) for l in lines[-n:]]
     except Exception as e:
         return [f"(log unavailable: {e})"]
@@ -211,10 +213,6 @@ h1{margin:0;font-size:clamp(28px,4vw,46px)} .clock{font-size:clamp(20px,3vw,34px
 .console{margin-top:14px;background:#0e1420;border:1px solid #263650;border-radius:16px;padding:13px 16px}
 .console h2{margin:0 0 8px;font-size:24px}
 #log{background:#05080e;border-radius:10px;padding:12px;height:clamp(105px,18vh,200px);overflow:auto;font:14px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap}
-.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-input{flex:1;min-width:220px;background:#05080e;color:#e8eef7;border:1px solid #33507c;border-radius:10px;padding:11px;font:16px ui-monospace,monospace}
-button{background:#2456a6;color:#fff;border:0;border-radius:10px;padding:11px 20px;font-size:16px;cursor:pointer}
-button:hover{background:#2f6bd0}.quick{background:#1e2c44}
 footer{color:#7186a3;margin-top:10px;font-size:15px}
 .join{overflow:hidden;margin-top:11px;background:#0e2a4a;border:2px solid #2f6bd0;border-radius:12px;padding:9px 13px 11px}
 .joinLabel{display:block;font-size:13px;font-weight:800;letter-spacing:2.5px;color:#8fb7ff}
@@ -236,25 +234,18 @@ footer{color:#7186a3;margin-top:10px;font-size:15px}
 <div id=announceText class=empty>Instructor space — edit ~/dashboard/announcement.txt</div>
 </section>
 <div class=console id=consoleBox>
-<h2>⛏ Minecraft console</h2>
+<h2>⛏ Minecraft console <span style="color:#8fb7ff">👁 view-only</span></h2>
 <div id=log>Loading log…</div>
-<div class=row id=cmdRow>
-<input id=cmd placeholder="Type a Minecraft command…  (e.g. say hello, list, time set day)" autocomplete=off>
-<button onclick=send()>Send</button>
-<button class=quick onclick=quick('list')>list</button>
-<button class=quick onclick=quick('tps')>tps</button>
-<button class=quick onclick=quick('save-all')>save-all</button>
-</div>
-<div class=meta id=consoleNote></div>
+<div class=meta id=consoleNote>👁 View-only — this shows the live log; commands cannot be run from this dashboard.</div>
 </div>
 <footer id=foot></footer>
 <script>
-let canConsole=false;
+let canViewLog=false;
 const JOIN_FALLBACK={'Minecraft':'10.12.12.171:25566','Luanti':'10.12.12.171:30000 (UDP)',"Garry's Mod":'10.12.12.171:27015','Halo CE':'10.12.12.171:2302'};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function refresh(){
  try{
-  const r=await fetch('/api/status'); const d=await r.json(); canConsole=d.can_console;
+  const r=await fetch('/api/status'); const d=await r.json(); canViewLog=d.can_view_log;
   document.getElementById('clock').textContent=d.time;
   document.getElementById('summary').textContent=
     d.total_players+' player'+(d.total_players==1?'':'s')+' online across all servers · join page: http://10.12.12.171/';
@@ -284,10 +275,10 @@ async function refresh(){
   const sys=d.system;
   document.getElementById('foot').textContent=
    `Server PC up ${sys.uptime} · load ${sys.load.join(' / ')} · RAM ${sys.ram_used_gb} / ${sys.ram_total_gb} GB · auto-refreshes every 5s`;
-  document.getElementById('cmdRow').style.display=canConsole?'flex':'none';
-  document.getElementById('consoleNote').textContent=canConsole?'':
-   'Console commands work on the server monitor itself (and over Tailscale) — this view is read-only.';
-  if(canConsole) refreshLog();
+  document.getElementById('consoleNote').textContent=canViewLog?
+   '👁 View-only — this shows the live log; commands cannot be run from this dashboard.':
+   '👁 View-only — log is visible on the server monitor itself (and over Tailscale); this LAN view is read-only.';
+  if(canViewLog) refreshLog();
   else document.getElementById('log').textContent='(log hidden on LAN view)';
  }catch(e){document.getElementById('summary').textContent='Dashboard unreachable — retrying…';}
 }
@@ -296,31 +287,18 @@ async function refreshLog(){
   const atBottom=el.scrollHeight-el.scrollTop-el.clientHeight<60;
   el.textContent=d.lines.join('\\n'); if(atBottom) el.scrollTop=el.scrollHeight;}catch(e){}
 }
-async function send(){
- const inp=document.getElementById('cmd'); const cmd=inp.value.trim(); if(!cmd)return;
- inp.value=''; await post(cmd);
-}
-async function quick(c){await post(c);}
-async function post(cmd){
- const el=document.getElementById('log'); el.textContent+='\\n> '+cmd; el.scrollTop=el.scrollHeight;
- try{const r=await fetch('/api/console',{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({cmd})}); const d=await r.json();
-  el.textContent+='\\n'+(d.output||d.error||'(no output)');}
- catch(e){el.textContent+='\\n(error: '+e+')';}
- el.scrollTop=el.scrollHeight; setTimeout(refresh,800);
-}
-document.getElementById('cmd').addEventListener('keydown',e=>{if(e.key==='Enter')send();});
 refresh(); setInterval(refresh,5000);
 </script></body></html>"""
 
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
-    def _send(self, code, body, ctype="application/json"):
+    def _send(self, code, body, ctype="application/json", extra_headers=()):
         b = body if isinstance(body, bytes) else body.encode()
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(b)))
         self.send_header("Cache-Control", "no-store")
+        for k, v in extra_headers: self.send_header(k, v)
         self.end_headers(); self.wfile.write(b)
     def do_GET(self):
         ip = self.client_address[0]
@@ -328,28 +306,21 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/":
             return self._send(200, PAGE, "text/html; charset=utf-8")
         if self.path == "/api/status":
-            d = dict(get_status()); d["can_console"] = can_console(ip)
+            d = dict(get_status()); d["can_view_log"] = can_view_log(ip)
             d["announcement"] = announcement()
             return self._send(200, json.dumps(d))
         if self.path == "/api/log":
-            if not can_console(ip): return self._send(403, '{"error":"console is local/Tailscale only"}')
+            if not can_view_log(ip): return self._send(403, '{"error":"console log is local/Tailscale only"}')
             return self._send(200, json.dumps({"lines": mc_log()}))
         return self._send(404, '{"error":"not found"}')
     def do_POST(self):
-        ip = self.client_address[0]
-        if self.path != "/api/console": return self._send(404, '{"error":"not found"}')
-        if not can_console(ip):
-            return self._send(403, json.dumps({"error": "Console commands only work on the server monitor or over Tailscale."}))
-        try:
-            n = int(self.headers.get("Content-Length", 0))
-            cmd = json.loads(self.rfile.read(n)).get("cmd", "").strip()[:300]
-            if not cmd: return self._send(400, '{"error":"empty command"}')
-            print(f"[{datetime.now():%F %T}] console from {ip}: {cmd}", flush=True)
-            (out,), _ = rcon([cmd.lstrip("/")])
-            _cache["t"] = 0
-            return self._send(200, json.dumps({"output": out or "(no output)"}))
-        except Exception as e:
-            return self._send(500, json.dumps({"error": str(e)}))
+        # View-only console: command execution was removed entirely.
+        # These endpoints exist only to refuse clearly; nothing runs.
+        if self.path in ("/api/console", "/api/unlock", "/api/lock"):
+            if not can_view_log(self.client_address[0]):
+                return self._send(403, '{"error":"Console is view-only."}')
+            return self._send(410, '{"error":"Console is view-only — commands cannot be run from this dashboard."}')
+        return self._send(404, '{"error":"not found"}')
 
 if __name__ == "__main__":
     print(f"dashboard on 0.0.0.0:{PORT} (private IPs only)", flush=True)
