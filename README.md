@@ -7,7 +7,8 @@ Secrets scrubbed: passwords, private IPs, and keys replaced with placeholders.
 
 ## Machines
 - Home server (Ubuntu laptop): website, Minecraft Paper + Fabric, Muse Dash
-- Main laptop (Windows 11): gaming, Bee Swarm macro
+- Main laptop: HyperX OMEN Gaming Laptop 15 (Core Ultra 9 275HX, RTX 5070 Laptop 8 GB, 32 GB, 1 TB, 2560x1600 180 Hz), Windows 11, discrete GPU mode, debloated
+- Macro PC: HP Victus 15 (Ryzen 5 8645HS, RTX 4050, 32 GB), Windows 11 Pro, dedicated Bee Swarm Revolution Macro box, RDP + SSH over Tailscale, Xbox/Game Bar removed/disabled
 - School desktop (Windows 11)
 - Class NAS (Dell XPS 8700, Arch): 5.5 TB RAID 0 + 1.7 TB storage2, Samba private folders, signup site, game-server/school-PC backups
 - Class game-server PC (Arch): Luanti, Garry's Mod, Paper Minecraft (LAN-only)
@@ -25,7 +26,7 @@ Secrets scrubbed: passwords, private IPs, and keys replaced with placeholders.
   overrides, Vulkan/aspect-ratio fixes
 - `dash/` — Muse Dash control service + fun layer (themes, word game, buttons)
 - `scripts/` — boot-drive clone restore script
-- `docs/` — TruVision NVR checklists, Vista driver notes
+- `docs/` — TruVision NVR checklists, Vista driver notes, Christmas 2026 OMEN + macro-pc setup notes
 - `arch/` — MacBook Pro Win7/Arch dual-boot: offline install, BCM43602
   Wi-Fi fix, lid-wake fix
 - `wiiu/` — Wii U homebrew: Aroma/Pretendo, Nintendont, vWii
