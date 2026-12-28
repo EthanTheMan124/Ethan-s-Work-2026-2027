@@ -40,10 +40,11 @@ Secrets scrubbed: passwords, private IPs, and keys replaced with placeholders.
   Wi-Fi fix)
 - Remote: SSH + Tailscale
 
-### School desktop (`desktop-kc93b0l`)
-- CPU/GPU: not recorded
+### School desktop — Dell OptiPlex 5040 (`desktop-kc93b0l`)
+- CPU: Intel Core i7-6700 (4 cores / 8 threads @ 3.40 GHz)
+- GPU: NVIDIA GeForce GT 1030, 2 GB VRAM; Intel HD Graphics 530 (integrated)
 - RAM: 32 GB
-- Storage: ~512 GB system drive
+- Storage: KingFast 512 GB SSD
 - OS: Windows 11 Pro (clean install Dec 2026)
 - Remote: SSH + Tailscale, paired Muse Windows app
 
