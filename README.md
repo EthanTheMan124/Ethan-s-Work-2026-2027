@@ -6,16 +6,112 @@ Stuff Ethan and Muse built and run. Configs, site code, scripts, and notes.
 Secrets scrubbed: passwords, private IPs, and keys replaced with placeholders.
 
 ## Machines
-- Home server (Ubuntu laptop): website, Minecraft Paper + Fabric, Muse Dash
-- Main laptop: HyperX OMEN Gaming Laptop 15 (Core Ultra 9 275HX, RTX 5070 Laptop 8 GB, 32 GB, 1 TB, 2560x1600 180 Hz), Windows 11, discrete GPU mode, debloated
-- Macro PC: HP Victus 15 (Ryzen 5 8645HS, RTX 4050, 32 GB), Windows 11 Pro, dedicated Bee Swarm Revolution Macro box, RDP + SSH over Tailscale, Xbox/Game Bar removed/disabled
-- School desktop (Windows 11)
-- Class NAS (Dell XPS 8700, Arch): 5.5 TB RAID 0 + 1.7 TB storage2, Samba private folders, signup site, game-server/school-PC backups
-- Class game-server PC (Arch): Luanti, Garry's Mod, Paper Minecraft (LAN-only)
-- Class retro iMac (Arch): ES-DE + RetroArch + Dolphin
-- Fire TV Stick: Tailscale sideloaded, debloated
-- MacBook Pro (Early 2015): Windows 7 + Arch dual-boot, KDE Plasma
-- Wii U: Aroma homebrew, Pretendo, GameCube/Wii via Nintendont + USB Loader GX
+
+### Main laptop — HyperX OMEN Gaming Laptop 15-ga0xxx (`the-omen`)
+- CPU: Intel Core Ultra 9 275HX (24 cores)
+- GPU: NVIDIA GeForce RTX 5070 Laptop GPU, 8 GB VRAM; discrete-GPU (MUX) mode on
+- RAM: 32 GB DDR5
+- Storage: Samsung 1 TB NVMe SSD
+- Display: 2560x1600, 180 Hz (16:10, VRR supported)
+- OS: Windows 11 Home; debloated, Edge neutered by policy, classic Win10
+  right-click menu, no OneDrive sync by design
+- Remote: SSH + Tailscale
+
+### Macro PC — HP Victus 15-fb2082wm (`macro-pc`)
+- CPU: AMD Ryzen 5 8645HS
+- GPU: NVIDIA GeForce RTX 4050 Laptop GPU
+- RAM: 32 GB
+- Storage: 512 GB NVMe SSD
+- OS: Windows 11 Pro (fresh install; brief Proxmox VE experiment removed —
+  hypervisor wanted constant wired Ethernet)
+- Role: dedicated Bee Swarm Simulator Revolution Macro box, lid-closed
+  farming (sleep/lid/lock disabled on AC), Xbox/Game Bar removed/disabled
+- Remote: SSH + RDP + Chrome Remote Desktop over Tailscale
+
+### Home server — HP 15-ba008cy (`whitelaptop`)
+- CPU: AMD A12-9700P (Bristol Ridge)
+- GPU: AMD Radeon R7 (integrated)
+- RAM: 12 GB
+- Display: 1366x768 touchscreen
+- Wi-Fi: Intel Wireless 3165
+- OS: Ubuntu (website via nginx, Minecraft Paper + Fabric, Muse Dash);
+  Windows Vista 64-bit SP2 on a separate drive, booted via Legacy/CSM for fun
+  (servers offline while Vista runs; GPU/Aero works, Intel 3165 has no Vista
+  Wi-Fi fix)
+- Remote: SSH + Tailscale
+
+### School desktop (`desktop-kc93b0l`)
+- CPU/GPU: not recorded
+- RAM: 32 GB
+- Storage: ~512 GB system drive
+- OS: Windows 11 Pro (clean install Dec 2026)
+- Remote: SSH + Tailscale, paired Muse Windows app
+
+### Class NAS — Dell XPS 8700 (2013) (`classnas`)
+- CPU: Intel Core i7-4770
+- GPU: AMD Radeon HD 7570
+- RAM: 32 GB
+- Storage: 2 TB boot drive (100 GB Arch root + ~1.7 TB `storage2` ext4
+  share), 3x 2 TB drives in 5.5 TB RAID 0 (`/mnt/storage`, no redundancy)
+- OS: Arch Linux; Samba private per-user folders, lighttpd signup/password/
+  usage site, game-server + school-PC backups
+- Remote: SSH + Tailscale; shares also on class LAN
+
+### Class game-server PC (`sadmingameserver`)
+- CPU: Intel Core i7-3770
+- GPU: NVIDIA GeForce GT 1030 4 GB (replaced a GTX 560)
+- RAM: 32 GB
+- Storage: 500 GB HDD
+- OS: Arch Linux
+- Role: LAN-only class game servers, all auto-starting — Luanti (VoxeLibre),
+  Garry's Mod Sandbox, Paper Minecraft, Halo CE; monitor dashboard kiosk
+- Remote: SSH + Tailscale
+
+### Class retro iMac — iMac14,2 (`retropie`)
+- CPU: Intel Core i5-4570
+- GPU: NVIDIA GeForce GT 755M (nouveau/NVK Vulkan)
+- RAM: 32 GB
+- Wi-Fi: Broadcom BCM4360 (broadcom-wl-dkms)
+- OS: Arch Linux; ES-DE + RetroArch + Dolphin, Logitech F710 as Player 1,
+  DragonRise arcade sticks as Player 2
+- Remote: SSH + Tailscale
+
+### MacBook Pro (Early 2015, MacBookPro12,1)
+- CPU: Intel Core i5-5257U
+- RAM: 8 GB
+- Wi-Fi: Broadcom BCM43602 (brcmfmac on Linux; `wl` blacklisted)
+- OS: dual-boot Windows 7 SP1 (`ethan-pc`, legacy Tailscale client) +
+  Arch Linux (`archbookpro`, 64 GB partition, KDE Plasma 6 + SDDM);
+  macOS formatted away
+- Remote: SSH + Tailscale on both sides
+
+### 2013 iMac — 21.5" iMac14,3 (`desktop-1ajo32q`)
+- CPU: Intel Core i7-4770S
+- GPU: NVIDIA GeForce GT 750M
+- RAM: 16 GB DDR3
+- Storage: Samsung SSD 850 EVO 1 TB
+- OS: dual-boot macOS Mojave 10.14.6 (~314 GB) + Windows 10 Pro 22H2
+  Boot Camp (~303 GB) + ~314 GB NTFS data partition
+- Remote: Windows side SSH + Tailscale; Mac side LAN-only Remote Login
+  (no Tailscale there by choice)
+
+### Fire TV Stick (AFTSSS)
+- RAM: 1 GB
+- OS: Fire OS 7.7.1.3 (Android 9)
+- Tailscale sideloaded and set as always-on VPN; safe debloat
+  (20 Amazon packages disabled, reversible); ADB remote control
+  (physical remote lost)
+
+### Wii U
+- Storage: 32 GB Toshiba MLC internal + 128 GB SD card
+- Homebrew: Aroma (main) + Tiramisu, Pretendo on a separate PNID
+  (NNID untouched), Nintendont for GameCube, USB Loader GX SD-only,
+  modded vWii (Priiloader + d2x cIOS)
+
+### PlayStation 4 (fat)
+- Firmware: 12.52 (do not update)
+- Homebrew: GoldHEN via the PlayStation Vue app entry point
+  (never delete/update that app); ~166 GB of games/homebrew installed
 
 ## Layout
 - `nas/` — class NAS: Samba/lighttpd configs, site pages (index, signup,
