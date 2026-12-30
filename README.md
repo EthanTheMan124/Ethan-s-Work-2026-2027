@@ -32,7 +32,7 @@ Secrets scrubbed: passwords, private IPs, and keys replaced with placeholders.
 - CPU: AMD A12-9700P (Bristol Ridge)
 - GPU: AMD Radeon R7 (integrated)
 - RAM: 12 GB
-- Display: 1366x768 touchscreen
+- Display: 1366x768 (non-touch)
 - Wi-Fi: Intel Wireless 3165
 - OS: Ubuntu (website via nginx, Minecraft Paper + Fabric, Muse Dash);
   Windows Vista 64-bit SP2 on a separate drive, booted via Legacy/CSM for fun
