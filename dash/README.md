@@ -5,6 +5,19 @@ password not in this repo). The page itself (`index.html`, with a `dash-data`
 JSON block rewritten by a 6-hour refresh) is not tracked here; this folder
 holds the layers and service that plug into it.
 
+![Dash header with theme picker](screenshots/dash-header.svg)
+
+*Header and theme picker (Dark theme).*
+
+![Honey earnings graph](screenshots/honey-graph.svg)
+
+*Honey earnings graph with Hourly/Daily/Weekly views — bars are honey
+gained per period, red is a big spend.*
+
+![Fun corner](screenshots/fun-corner.svg)
+
+*Fun corner: daily word game and Question of the Day.*
+
 ## Pieces
 
 - `dash_control.py` — localhost-only control service (127.0.0.1:8099, nginx
