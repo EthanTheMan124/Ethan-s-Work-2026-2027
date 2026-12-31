@@ -121,7 +121,9 @@ Secrets scrubbed: passwords, private IPs, and keys replaced with placeholders.
   join sheet, monitor dashboard (`dashboard.py`)
 - `retropie/` — class retro iMac: ES-DE settings/input, RetroArch per-core
   overrides, Vulkan/aspect-ratio fixes
-- `dash/` — Muse Dash control service + fun layer (themes, word game, buttons)
+- `dash/` — Muse Dash control service, fun layer (themes, word game,
+  buttons), extras layer (honey earnings graph, SSA fund tracker, Shorts
+  queue + work schedule cards); see `dash/README.md`
 - `scripts/` — boot-drive clone restore script
 - `docs/` — TruVision NVR checklists, Vista driver notes, Christmas 2026 OMEN + macro-pc setup notes
 - `arch/` — MacBook Pro Win7/Arch dual-boot: offline install, BCM43602

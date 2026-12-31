@@ -5,6 +5,7 @@ server copy (whitelaptop). Listens on 127.0.0.1:8099 only; nginx proxies
 
 Endpoints:
   GET  /dash/api/status
+  GET  /dash/api/honey-history   (recorded honey totals, 15-min points, 90 days)
   POST /dash/api/mc/paper/start|stop
   POST /dash/api/mc/fabric/start|stop
   POST /dash/api/macro/restart        (?dry=1 validates without launching)
@@ -19,7 +20,7 @@ import time
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VICTUS = "<TAILSCALE_IP>"
+VICTUS = "<TAILSCALE_IP>"  # macro-pc tailnet address
 SSH = [
     "ssh", "-i", "/home/ethantheman/.ssh/dash_victus",
     "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
@@ -33,6 +34,43 @@ state = {"macro": {"status": "unknown", "total": None, "rate_per_min": None,
                    "checked_at": None, "processes": None},
          "samples": []}
 lock = threading.Lock()
+
+HISTORY_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                            "honey-history.json")
+HISTORY_KEEP_SECS = 90 * 86400
+HISTORY_EVERY_SECS = 900
+history = []
+history_lock = threading.Lock()
+
+
+def load_history():
+    global history
+    try:
+        with open(HISTORY_PATH) as f:
+            history = [[int(t), int(v)] for t, v in json.load(f)]
+    except Exception:
+        history = []
+
+
+def record_history(total):
+    """Append a honey total point every 15 min; prune to 90 days."""
+    if total is None:
+        return
+    now = int(time.time())
+    with history_lock:
+        if history and now - history[-1][0] < HISTORY_EVERY_SECS:
+            return
+        history.append([now, int(total)])
+        cutoff = now - HISTORY_KEEP_SECS
+        while history and history[0][0] < cutoff:
+            history.pop(0)
+        try:
+            tmp = HISTORY_PATH + ".tmp"
+            with open(tmp, "w") as f:
+                json.dump(history, f)
+            os.replace(tmp, HISTORY_PATH)
+        except Exception:
+            pass
 
 PS_READ = r"""
 "roblox: " + @(Get-Process RobloxPlayerBeta -ErrorAction SilentlyContinue).Count + " macro: " + @(Get-Process 'Revolution Macro' -ErrorAction SilentlyContinue).Count
@@ -105,6 +143,7 @@ def poll_macro():
                     "checked_at": now,
                     "processes": {"roblox": procs[0], "macro": procs[1]},
                 }
+            record_history(total)
         except Exception as e:
             with lock:
                 state["macro"] = {"status": "unreachable", "total": None,
@@ -235,6 +274,10 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/dash/api/status":
             self._json(200, full_status())
+        elif self.path == "/dash/api/honey-history":
+            with history_lock:
+                pts = list(history)
+            self._json(200, {"points": pts})
         elif self.path == "/dash/api/requests":
             self._json(200, {"requests": open_requests()})
         else:
@@ -285,5 +328,6 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     load_requests()
+    load_history()
     threading.Thread(target=poll_macro, daemon=True).start()
     ThreadingHTTPServer(("127.0.0.1", 8099), Handler).serve_forever()
