@@ -2,7 +2,8 @@
    2026-12-30 at Ethan's request: SSA round-two fund tracker (replaces
    the fun layer's Road to 15T bar), honey earnings graph (hourly /
    daily / weekly gain bars, added 2026-12-31), Shorts queue card,
-   and Weis work schedule card. Data comes from the "extras" object in
+   Weis work schedule card, and YouTube stats card (added 2027-01-01).
+   Data comes from the "extras" object in
    the dash-data JSON (written by the 6-hour refresh) with baked-in
    fallbacks, plus the live /dash/api/status poll for the honey total. */
 (function () {
@@ -20,6 +21,11 @@
     schedule: {
       shifts: [],
       payday: ''
+    },
+    youtube: {
+      subs: null, videos: null, totalViews: null, asOf: '',
+      latestVideo: null,
+      shorts: []
     }
   };
 
@@ -30,7 +36,8 @@
       return {
         honeyHistory: x.honeyHistory || FALLBACK.honeyHistory,
         shorts: x.shorts || FALLBACK.shorts,
-        schedule: x.schedule || FALLBACK.schedule
+        schedule: x.schedule || FALLBACK.schedule,
+        youtube: x.youtube || FALLBACK.youtube
       };
     } catch (e) { return FALLBACK; }
   }
@@ -451,7 +458,23 @@
     var footer = wrap ? wrap.querySelector('footer') : null;
     if (!wrap || !footer) return;
     var x = extras();
-    var s = x.shorts, sc = x.schedule;
+    var s = x.shorts, sc = x.schedule, yt = x.youtube || {};
+    function fmtNum(n) { return n == null ? '?' : Number(n).toLocaleString('en-US'); }
+    var ytShortRows = (yt.shorts || []).map(function (v) {
+      return '<div class="extras-row"><span class="r-label"><a href="' + esc(v.url) + '" target="_blank" rel="noopener">' + esc(v.title) + '</a> <span class="r-sub">' + esc(v.date) + '</span></span>' +
+        '<span class="r-sub">' + fmtNum(v.views) + ' views \u00b7 ' + fmtNum(v.likes) + ' likes</span></div>';
+    }).join('');
+    var ytCard =
+        '<section class="extras-card">' +
+          '<div class="rc-kicker">YouTube</div>' +
+          '<div class="extras-title">' + fmtNum(yt.subs) + ' subscribers \u00b7 ' + fmtNum(yt.videos) + ' videos</div>' +
+          (yt.latestVideo ? '<div class="extras-row"><span class="r-label">Latest: <a href="' + esc(yt.latestVideo.url) + '" target="_blank" rel="noopener">' + esc(yt.latestVideo.title) + '</a></span>' +
+          '<span class="r-sub">' + fmtNum(yt.latestVideo.views) + ' views \u00b7 ' + fmtNum(yt.latestVideo.likes) + ' likes</span></div>' +
+          '<div class="extras-note" style="margin-top:4px">' + esc(yt.latestVideo.label) + '</div>' : '') +
+          '<div class="extras-note" style="margin:12px 0 2px;font-weight:700;color:var(--ink)">Recent Shorts</div>' +
+          ytShortRows +
+          '<div class="extras-note">' + fmtNum(yt.totalViews) + ' total channel views \u00b7 as of ' + esc(yt.asOf) + ', refreshed with the dash.</div>' +
+        '</section>';
 
     var queueRows = (s.queue || []).map(function (q, i) {
       return '<div class="extras-row"><span class="r-label">' + (i + 1) + '. ' + esc(q) + '</span>' +
@@ -467,8 +490,8 @@
     zone.className = 'extras-zone';
     zone.innerHTML =
       '<h2 class="section-head">Queue and calendar</h2>' +
-      '<p class="section-sub">Shorts waiting on your word, and the Weis schedule.</p>' +
-      '<div class="extras-grid">' +
+      '<p class="section-sub">Channel stats, Shorts waiting on your word, and the Weis schedule.</p>' +
+      '<div class="extras-grid">' + ytCard +
         '<section class="extras-card">' +
           '<div class="rc-kicker">YouTube Shorts</div>' +
           '<div class="extras-title">Batch 3 queue</div>' +

@@ -32,7 +32,7 @@ gained per period, red is a big spend.*
 - `dash-fun.js` / `dash-fun.css` — fun layer: theme picker (Classic / Dark /
   Honey / Spidey, CSS variables, persisted in localStorage), daily 4-letter
   word game, Question of the Day card.
-- `dash-extras.js` — extras layer (added 2026-12-30/31), rendering from an
+- `dash-extras.js` — extras layer (added 2026-12-30/31, YouTube stats 2027-01-01), rendering from an
   `extras` object in the dash-data JSON with baked-in fallbacks:
   - **Honey earnings graph** — gain bars with Hourly (24h) / Daily (14d) /
     Weekly (12w) tabs, hover/tap tooltips with exact gain and running total,
@@ -40,6 +40,9 @@ gained per period, red is a big spend.*
     embedded JSON history as fallback.
   - **SSA round-two fund tracker** — progress toward 15T honey with the 2T
     spending-cap floor (13T) marked, live total/ETA from the status poll.
+  - **YouTube stats card** — subscribers/videos/total views, latest long
+    video, and recent Shorts performance (views/likes), refreshed with
+    the dash data.
   - **Shorts queue card** — last published Shorts and the remaining queue.
   - **Work schedule card** — upcoming shifts and payday from the calendar.
   Fallback data in this copy is generic; the live page gets real values from
