@@ -85,6 +85,16 @@ Secrets scrubbed: passwords, private IPs, and keys replaced with placeholders.
   Arch Linux (`archbookpro`, 64 GB partition, KDE Plasma 6 + SDDM);
   macOS formatted away
 - Remote: SSH + Tailscale on both sides
+- Also booted Mac OS X 10.0.3 Cheetah natively via TenLives (see below);
+  Wi-Fi wouldn't connect and it ran hot
+
+### MacBook Air 11-inch (Early 2015)
+- CPU: Intel Core i5 @ 1.6 GHz
+- RAM: 4 GB
+- OS: Mac OS X 10.0.3 Cheetah, booted natively via
+  [TenLives](https://github.com/Jab-Bonstein/TenLives) (AI-assisted tool
+  translating the PowerPC original to Intel, released ~Dec 27 2026);
+  Wi-Fi works — browsed the EthanTheMan YouTube channel in IE5 via WebBridge
 
 ### 2013 iMac — 21.5" iMac14,3 (`desktop-1ajo32q`)
 - CPU: Intel Core i7-4770S
@@ -113,6 +123,20 @@ Secrets scrubbed: passwords, private IPs, and keys replaced with placeholders.
 - Firmware: 12.52 (do not update)
 - Homebrew: GoldHEN via the PlayStation Vue app entry point
   (never delete/update that app); ~166 GB of games/homebrew installed
+
+## Year rollover — 2027
+- YouTube folders reorganized Dec 31 2026, both on the OMEN (Desktop) and
+  the 5 TB easystore archive drive: `2026 Archive\` + `2027\`
+  (Raw / Projects / Exports / Thumbnails / Assets), byte-verified with a
+  move log kept. The easystore mirror also got a SHA-256 hash-verified
+  dedupe that freed ~12.2 GB (23 duplicate files); Finale originals
+  untouched.
+- Mac OS X 10.0.3 Cheetah booted natively on the MacBook Air via TenLives,
+  Wi-Fi working, YouTube browsed in IE5 through WebBridge. The MacBook Pro
+  booted it too, but Wi-Fi wouldn't connect and it ran hot.
+- Spider-Man 2 Part 7 premieres Fri Jan 1 2027, 9:00 AM ET. Channel at
+  148 subscribers / 154 videos as of Dec 31 2026.
+- Bee Swarm honey crossed 15 trillion around New Year; macro still farming.
 
 ## Layout
 - `nas/` — class NAS: Samba/lighttpd configs, site pages (index, signup,
