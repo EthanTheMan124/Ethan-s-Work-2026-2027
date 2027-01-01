@@ -134,7 +134,7 @@ Secrets scrubbed: passwords, private IPs, and keys replaced with placeholders.
 - Mac OS X 10.0.3 Cheetah booted natively on the MacBook Air via TenLives,
   Wi-Fi working, YouTube browsed in IE5 through WebBridge. The MacBook Pro
   booted it too, but Wi-Fi wouldn't connect and it ran hot.
-- Spider-Man 2 Part 7 premieres Fri Jan 1 2027, 9:00 AM ET. Channel at
+- Spider-Man 2 Part 7 premieres Fri Jan 1 2027, 12:00 PM ET. Channel at
   148 subscribers / 154 videos as of Dec 31 2026.
 - Bee Swarm honey crossed 15 trillion around New Year; macro still farming.
 
