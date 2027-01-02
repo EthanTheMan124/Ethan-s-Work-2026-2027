@@ -2,8 +2,9 @@
    2026-12-30 at Ethan's request: SSA round-two fund tracker (replaces
    the fun layer's Road to 15T bar), honey earnings graph (hourly /
    daily / weekly gain bars, added 2026-12-31), Shorts queue card,
-   Weis work schedule card, and YouTube stats card (added 2027-01-01).
-   Data comes from the "extras" object in
+   Weis work schedule card, YouTube stats card (added 2027-01-01), and
+   live Tailscale device monitor (added 2027-01-02, polls
+   /dash/api/tailscale every 60s). Data comes from the "extras" object in
    the dash-data JSON (written by the 6-hour refresh) with baked-in
    fallbacks, plus the live /dash/api/status poll for the honey total. */
 (function () {
@@ -91,7 +92,11 @@
       '.extras-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--hair);font-size:14.5px}' +
       '.extras-row .r-label{font-weight:600}' +
       '.extras-row .r-sub{color:var(--muted);font-size:13px}' +
-      '.extras-note{color:var(--muted);font-size:13px;margin-top:12px}';
+      '.extras-note{color:var(--muted);font-size:13px;margin-top:12px}' +
+      '.ts-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:baseline}' +
+      '.ts-dot.on{background:#34c759;box-shadow:0 0 6px rgba(52,199,89,.7)}' +
+      '.ts-dot.off{background:var(--muted);opacity:.45}' +
+      '.ts-off .r-label{color:var(--muted)}';
     document.head.appendChild(st);
   }
 
@@ -490,7 +495,7 @@
     zone.className = 'extras-zone';
     zone.innerHTML =
       '<h2 class="section-head">Queue and calendar</h2>' +
-      '<p class="section-sub">Channel stats, Shorts waiting on your word, and the Weis schedule.</p>' +
+      '<p class="section-sub">Channel stats, Shorts waiting on your word, the Weis schedule, and your devices.</p>' +
       '<div class="extras-grid">' + ytCard +
         '<section class="extras-card">' +
           '<div class="rc-kicker">YouTube Shorts</div>' +
@@ -509,9 +514,63 @@
           '<div class="extras-row"><span class="r-label">Payday</span><span class="r-sub">' + esc(sc.payday) + '</span></div>' +
           '<div class="extras-note">From your Google Calendar, refreshed with the dash.</div>' +
         '</section>' +
+        '<section class="extras-card" id="ts-card">' +
+          '<div class="rc-kicker">Tailscale</div>' +
+          '<div class="extras-title" id="ts-title">Devices</div>' +
+          '<div id="ts-list"><div class="extras-row"><span class="r-sub">Checking who\'s online...</span></div></div>' +
+          '<div class="extras-note" id="ts-note">Live from whitelaptop, updates every minute.</div>' +
+        '</section>' +
       '</div>';
     var fun = document.getElementById('funZone');
     if (fun) wrap.insertBefore(zone, fun); else wrap.insertBefore(zone, footer);
+  }
+
+  /* ---------------- Tailscale monitor ---------------- */
+  function relTime(iso) {
+    if (!iso) return '';
+    var t = Date.parse(iso);
+    if (isNaN(t)) return '';
+    var mins = Math.max(0, Math.round((Date.now() - t) / 60000));
+    if (mins < 2) return 'just now';
+    if (mins < 60) return mins + 'm ago';
+    var hrs = Math.round(mins / 60);
+    if (hrs < 48) return hrs + 'h ago';
+    return Math.round(hrs / 24) + 'd ago';
+  }
+
+  var tsLoaded = false;
+  function pollTailscale() {
+    var list = document.getElementById('ts-list');
+    if (!list) return;
+    fetch(API + 'tailscale', { headers: { 'X-Dash': '1' }, credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.devices) throw new Error('bad payload');
+        tsLoaded = true;
+        var devs = d.devices.slice().sort(function (a, b) {
+          if (a.online !== b.online) return a.online ? -1 : 1;
+          return String(a.name).localeCompare(String(b.name));
+        });
+        var title = document.getElementById('ts-title');
+        if (title) title.textContent = d.online + ' of ' + d.total + ' online';
+        list.innerHTML = devs.map(function (v) {
+          var sub = v.online ? 'online' : ('last seen ' + (relTime(v.lastSeen) || 'unknown'));
+          if (v.os) sub += ' \u00b7 ' + v.os;
+          if (v.self) sub += ' \u00b7 this server';
+          return '<div class="extras-row' + (v.online ? '' : ' ts-off') + '">' +
+            '<span class="r-label"><span class="ts-dot ' + (v.online ? 'on' : 'off') + '"></span>' +
+            esc(v.name) + '</span>' +
+            '<span class="r-sub">' + esc(sub) + '</span></div>';
+        }).join('');
+        var note = document.getElementById('ts-note');
+        if (note) note.textContent = 'Live from whitelaptop \u00b7 checked ' +
+          new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) +
+          ' \u00b7 updates every minute.';
+      })
+      .catch(function () {
+        list.innerHTML = '<div class="extras-row"><span class="r-sub">' +
+          'Couldn\'t reach the Tailscale check right now — retrying in a minute.</span></div>';
+      });
   }
 
   function poll() {
@@ -528,13 +587,16 @@
     drawGraph();
     fetchHistory();
     poll();
+    pollTailscale();
     setInterval(poll, 30000);
+    setInterval(pollTailscale, 60000);
     /* macro card buttons render async; retry placement a few times */
     var tries = 0;
     var iv = setInterval(function () {
       tries++;
       if (ensureMacroExtras()) { drawGraph(); }
       buildCards();
+      if (!tsLoaded) pollTailscale();
       if (tries > 10) clearInterval(iv);
     }, 500);
   }

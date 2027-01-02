@@ -26,13 +26,16 @@ gained per period, red is a big spend.*
   Bee Swarm macro on macro-pc over SSH (tailnet address is a placeholder in
   this copy). Also records honey totals every 15 minutes into
   `honey-history.json` (90-day retention) and serves them at
-  `GET /dash/api/honey-history`. POSTs must carry the `X-Dash: 1` header.
+  `GET /dash/api/honey-history`. Also serves `GET /dash/api/tailscale`
+  (added 2027-01-02): tailnet device names + online/offline + last-seen
+  from `tailscale status --json`, cached 30s, no IPs/keys — behind the
+  same dash auth. POSTs must carry the `X-Dash: 1` header.
 - `dash-actions.js` — wires the page's buttons to the control service,
   including the Send to Muse inbox.
 - `dash-fun.js` / `dash-fun.css` — fun layer: theme picker (Classic / Dark /
   Honey / Spidey, CSS variables, persisted in localStorage), daily 4-letter
   word game, Question of the Day card.
-- `dash-extras.js` — extras layer (added 2026-12-30/31, YouTube stats 2027-01-01), rendering from an
+- `dash-extras.js` — extras layer (added 2026-12-30/31, YouTube stats 2027-01-01, Tailscale monitor 2027-01-02), rendering from an
   `extras` object in the dash-data JSON with baked-in fallbacks:
   - **Honey earnings graph** — gain bars with Hourly (24h) / Daily (14d) /
     Weekly (12w) tabs, hover/tap tooltips with exact gain and running total,
@@ -45,6 +48,10 @@ gained per period, red is a big spend.*
     the dash data.
   - **Shorts queue card** — last published Shorts and the remaining queue.
   - **Work schedule card** — upcoming shifts and payday from the calendar.
+  - **Tailscale card** — live device monitor: online devices first with
+    green dots, offline with grey dots and relative last-seen, polled
+    from `/dash/api/tailscale` every 60s while the page is open. No
+    device data is baked into the page or this repo.
   Fallback data in this copy is generic; the live page gets real values from
   the refresh-written JSON.
 

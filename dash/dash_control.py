@@ -5,6 +5,7 @@ server copy (whitelaptop). Listens on 127.0.0.1:8099 only; nginx proxies
 
 Endpoints:
   GET  /dash/api/status
+  GET  /dash/api/tailscale       (tailnet devices online/offline, 30s cache)
   GET  /dash/api/honey-history   (recorded honey totals, 15-min points, 90 days)
   POST /dash/api/mc/paper/start|stop
   POST /dash/api/mc/fabric/start|stop
@@ -255,6 +256,54 @@ def open_requests():
         return [dict(r) for r in requests_store if not r["done"]]
 
 
+TS_CACHE_SECS = 30
+ts_cache = {"at": 0.0, "payload": None}
+ts_lock = threading.Lock()
+
+
+def tailscale_status():
+    """Tailnet device list from `tailscale status --json`, cached 30s.
+
+    Names + online state + last-seen only; no IPs, keys, or endpoints.
+    Served only through nginx behind the dash basic auth.
+    """
+    now = time.time()
+    with ts_lock:
+        if ts_cache["payload"] is not None and now - ts_cache["at"] < TS_CACHE_SECS:
+            return ts_cache["payload"]
+    p = subprocess.run(["tailscale", "status", "--json"],
+                       capture_output=True, timeout=10)
+    if p.returncode != 0:
+        raise RuntimeError("tailscale status failed")
+    data = json.loads(p.stdout.decode())
+
+    def device(node, is_self=False):
+        dns = (node.get("DNSName") or "").split(".")[0]
+        last = node.get("LastSeen") or ""
+        if last.startswith("0001-"):
+            last = None
+        return {"name": dns or node.get("HostName") or "unknown",
+                "os": node.get("OS") or "",
+                "online": bool(node.get("Online")),
+                "lastSeen": last,
+                "self": is_self}
+
+    devices = []
+    if data.get("Self"):
+        devices.append(device(data["Self"], is_self=True))
+    for peer in (data.get("Peer") or {}).values():
+        devices.append(device(peer))
+    devices.sort(key=lambda d: (not d["online"], d["name"].lower()))
+    payload = {"devices": devices,
+               "online": sum(1 for d in devices if d["online"]),
+               "total": len(devices),
+               "at": now}
+    with ts_lock:
+        ts_cache["at"] = now
+        ts_cache["payload"] = payload
+    return payload
+
+
 def full_status():
     with lock:
         macro = dict(state["macro"])
@@ -274,6 +323,11 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/dash/api/status":
             self._json(200, full_status())
+        elif self.path == "/dash/api/tailscale":
+            try:
+                self._json(200, tailscale_status())
+            except Exception as e:
+                self._json(502, {"error": str(e)[:120], "devices": []})
         elif self.path == "/dash/api/honey-history":
             with history_lock:
                 pts = list(history)
