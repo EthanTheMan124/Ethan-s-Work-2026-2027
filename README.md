@@ -137,6 +137,19 @@ Secrets scrubbed: passwords, private IPs, and keys replaced with placeholders.
 - Spider-Man 2 Part 7 premieres Fri Jan 1 2027, 12:00 PM ET. Channel at
   148 subscribers / 154 videos as of Dec 31 2026.
 - Bee Swarm honey crossed 15 trillion around New Year; macro still farming.
+- Galaxy Tab A7 Lite (SM-T220, 4 GB, rooted Evolution X) tuned Jan 1:
+  animation scales 0.5x, 20 unused packages disabled (reversible), and
+  lightweight apps installed (NewPipe, Aurora Store, Obtainium, Moonlight,
+  Jellyfin, Kodi) — keeping the ROM rather than switching.
+- DRAGON BALL: Sparking! ZERO modded Jan 1–2 on the OMEN: UTOC Signature
+  Bypass + SZModLoader/ZeroSpark foundation, fan-made character mods only
+  (no DLC unlockers). A boot crash was bisected to one half of the mod
+  stack; the game boots with six character mods enabled while the rest
+  stay disabled pending further bisecting.
+- TenLives 1.1.3 (Jan 1) ships a Wi-Fi fix for 2015–2017 Macs, ready to
+  test on the early-2015 MacBook Pro.
+- Muse Dash gained a YouTube stats + Short performance card (extras
+  layer, refreshed with the dash).
 
 ## Layout
 - `nas/` — class NAS: Samba/lighttpd configs, site pages (index, signup,
